@@ -24,9 +24,40 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
   const [isChatOpen, setIsChatOpen] = useState(false)
   const hasInitialized = useRef(false)
 
+  // Función para limpiar todos los botones duplicados
+  const cleanupExistingButtons = () => {
+    // Lista completa de selectores para botones de chat que pueden causar duplicados
+    const selectors = [
+      '#chatbot-fallback-button',
+      '[data-n8n-chat-button]',
+      '.n8n-chat-button',
+      '[class*="n8n-chat"]',
+      '[id*="n8n-chat"]',
+      '[class*="chat-button"]',
+      '[class*="chatbot-button"]',
+      'button[style*="position: fixed"][style*="bottom"]',
+      'div[style*="position: fixed"][style*="bottom"][style*="right"]'
+    ]
+    
+    selectors.forEach(selector => {
+      const elements = document.querySelectorAll(selector)
+      elements.forEach(element => {
+        // Solo remover si no es nuestro botón principal
+        if (element.id !== 'chatbot-fallback-button' || document.querySelectorAll('#chatbot-fallback-button').length > 1) {
+          element.remove()
+        }
+      })
+    })
+    
+    console.log('🧹 Limpieza completa de botones duplicados realizada')
+  }
+
   // Función para crear botón de respaldo si N8N no crea el suyo
   const createFallbackButton = () => {
-    // Verificar si ya existe un botón
+    // Limpiar cualquier botón existente primero
+    cleanupExistingButtons()
+    
+    // Verificar si ya existe un botón después de la limpieza
     const existingButton = document.querySelector('#chatbot-fallback-button')
     if (existingButton) {
       console.log('🔄 Botón de respaldo ya existe')
@@ -161,6 +192,33 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
         console.log('🔨 Creando botón de chat garantizado')
         createFallbackButton()
         
+        // Configurar observer para limpiar elementos duplicados automáticamente
+        const observer = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            if (mutation.type === 'childList') {
+              mutation.addedNodes.forEach((node) => {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                  const element = node as Element
+                  // Si se detecta un elemento de chat duplicado, limpiarlo
+                  if (element.matches && (
+                    element.matches('[class*="n8n-chat"]') ||
+                    element.matches('[id*="n8n-chat"]') ||
+                    element.matches('button[style*="position: fixed"][style*="bottom"]')
+                  )) {
+                    console.log('🔍 Elemento duplicado detectado, limpiando...')
+                    setTimeout(() => cleanupExistingButtons(), 100)
+                  }
+                }
+              })
+            }
+          })
+        })
+        
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        })
+        
         hasInitialized.current = true
         setIsLoaded(true)
 
@@ -176,10 +234,12 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
 
     // Cleanup function
     return () => {
-      // Limpiar botón de respaldo si existe
-      const existingButton = document.querySelector('#chatbot-fallback-button')
-      if (existingButton) {
-        existingButton.remove()
+      // Limpiar todos los botones de chat al desmontar
+      cleanupExistingButtons()
+      
+      // Limpiar instancia global
+      if (window.n8nChatInstance) {
+        window.n8nChatInstance = undefined
       }
     }
   }, [userProfile])
@@ -292,25 +352,6 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
     }
   }
 
-  // Mostrar indicador minimalista de estado del chatbot
-  return (
-    <div className={className}>
-      {/* Indicador de estado minimalista */}
-      {isLoaded ? (
-        <div className="fixed bottom-6 left-6 bg-white border border-gray-200 text-gray-600 px-3 py-2 rounded-full text-xs z-40 shadow-sm backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            {/* <span className="font-medium">Asistente listo</span> */}
-          </div>
-        </div>
-      ) : (
-        <div className="fixed bottom-6 left-6 bg-white border border-gray-200 text-gray-500 px-3 py-2 rounded-full text-xs z-40 shadow-sm backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-gray-300 rounded-full animate-pulse"></div>
-            <span>Iniciando...</span>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  // No renderizar ningún elemento visual - solo el botón de respaldo se crea dinámicamente
+  return null
 }
