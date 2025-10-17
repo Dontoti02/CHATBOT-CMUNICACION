@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the user's profile picture."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role (e.g., 'admin').",
+          "enum": ["admin", "teacher", "student"]
+        },
+        "status": {
+            "type": "string",
+            "description": "The user's status in the platform.",
+            "enum": ["active", "inactive"]
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the user was created."
+        },
+        "sectionId": {
+            "type": "string",
+            "description": "The ID of the section the student is assigned to."
+        }
+      },
+      "required": ["uid", "email", "fullName", "role", "createdAt", "status", "photoURL"]
+    },
+    "AppSettings": {
+      "title": "Application Settings",
+      "description": "Stores general settings for the application.",
+      "type": "object",
+      "properties": {
+        "platformName": {
+          "type": "string",
+          "description": "The name of the platform displayed throughout the application."
+        },
+        "loginAttempts": {
+          "type": "number",
+          "description": "Maximum number of failed login attempts before locking an account."
+        }
+      },
+      "required": ["platformName", "loginAttempts"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Represents a school grade and section.",
+      "type": "object",
+      "properties": {
+        "grade": {
+          "type": "string",
+          "description": "The school grade (e.g., '1ro de Primaria')."
+        },
+        "sectionName": {
+          "type": "string",
+          "description": "The name of the section (e.g., 'A', 'B')."
+        },
+        "teacherId": {
+          "type": "string",
+          "description": "The UID of the teacher assigned to this section."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the section was created."
+        }
+      },
+      "required": ["grade", "sectionName", "createdAt"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Represents an educational unit or module.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the unit."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the unit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the unit was created."
+        }
+      },
+      "required": ["title", "description", "createdAt"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "Represents a single educational session or lesson within a unit.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the session."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the session."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main content of the session, can be markdown or HTML."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the session was created."
+        }
+      },
+      "required": ["title", "description", "content", "createdAt"]
+    },
+     "Resource": {
+      "title": "Resource",
+      "description": "Represents a resource within a session (e.g., forum, exam, activity, task).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the resource."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the resource."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of the resource.",
+          "enum": ["forum", "exam", "activity", "task"]
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "The ID of the session this resource belongs to (for teacher-created resources in a section)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the resource was created."
+        },
+        "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The start date and time for the resource's availability."
+        },
+        "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The end date and time for the resource's availability."
+        }
+      },
+      "required": ["title", "description", "type", "createdAt", "startDate", "endDate"]
+    },
+    "Attachment": {
+      "title": "Attachment",
+      "description": "Represents a file or link attached to a resource.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The display name of the attachment."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of attachment.",
+          "enum": ["link", "pdf", "word", "powerpoint"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the link or the uploaded file."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the attachment was created."
+        }
+      },
+      "required": ["name", "type", "url", "createdAt"]
+    },
+    "Grade": {
+        "title": "Grade",
+        "description": "Stores the grades for a student on specific competencies.",
+        "type": "object",
+        "properties": {
+            "studentId": {
+                "type": "string",
+                "description": "The UID of the student."
+            },
+            "sectionId": {
+                "type": "string",
+                "description": "The ID of the section."
+            },
+            "competency1": {
+                "type": "number",
+                "description": "Grade for 'Se comunica oralmente en su lengua materna'."
+            },
+            "competency2": {
+                "type": "number",
+                "description": "Grade for 'Lee diversos tipos de textos escritos en su lengua materna'."
+            },
+            "competency3": {
+                "type": "number",
+                "description": "Grade for 'Escribe diversos tipos de textos en su lengua materna'."
+            },
+            "average": {
+                "type": "number",
+                "description": "The calculated average of the competencies."
+            },
+            "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the grade was last updated."
+            }
+        },
+        "required": ["studentId", "sectionId", "updatedAt"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores public profile information for each user."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Stores general application settings. A single document with a known ID (e.g., 'general') should be used."
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/Section" },
+      "description": "Stores school sections and grades."
+    },
+    "/sections/{sectionId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Stores resources created by a teacher for a specific section."
+    },
+    "/sections/{sectionId}/resources/{resourceId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/Attachment" },
+      "description": "Stores attachments for a teacher-created resource within a section."
+    },
+    "/sections/{sectionId}/grades/{studentId}": {
+        "schema": { "$ref": "#/entities/Grade" },
+        "description": "Stores the grades of a student for a specific section."
+    },
+    "/units/{unitId}": {
+      "schema": { "$ref": "#/entities/Unit" },
+      "description": "Stores the global educational units created by admins."
+    },
+    "/units/{unitId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/Session" },
+      "description": "Stores the global sessions within a specific unit."
+    },
+    "/units/{unitId}/sessions/{sessionId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Stores global resources for a session, like exams or activities, created by admins."
+    },
+    "/units/{unitId}/sessions/{sessionId}/resources/{resourceId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/Attachment" },
+      "description": "Stores attachments for a global resource."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "placeholderImages": [
+    {
+      "id": "welcome-hero",
+      "description": "Peruvian students in a classroom learning communication skills.",
+      "imageUrl": "https://picsum.photos/seed/peru-students/1200/800",
+      "imageHint": "peruvian students"
+    }
+  ]
+}
