@@ -279,72 +279,55 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
         console.log('📋 Métodos disponibles en chatInstance:', Object.getOwnPropertyNames(Object.getPrototypeOf(window.n8nChatInstance)))
       }
 
-      // Fallback 1: intentar acceder directamente al elemento del DOM
-      console.log('🔄 Intentando método fallback con DOM')
-      const chatContainer = document.getElementById('n8n-chat')
+      // Fallback: Buscar elementos de N8N existentes
+      console.log('🔄 Buscando elementos de chat de N8N...')
+      
+      // Buscar diferentes posibles contenedores de N8N
+      const possibleSelectors = [
+        '#n8n-chat',
+        '[data-n8n-chat]',
+        '.n8n-chat-widget',
+        '.n8n-chat-container',
+        '[class*="n8n-chat"]'
+      ]
+      
+      let chatContainer = null
+      for (const selector of possibleSelectors) {
+        chatContainer = document.querySelector(selector)
+        if (chatContainer) {
+          console.log(`🎯 Contenedor encontrado con selector: ${selector}`)
+          break
+        }
+      }
+      
       if (chatContainer) {
-        console.log('🎯 Contenedor encontrado, aplicando estilos')
+        // Mostrar el contenedor existente
+        const element = chatContainer as HTMLElement
+        element.style.display = 'block'
+        element.style.visibility = 'visible'
+        element.style.opacity = '1'
+        element.style.zIndex = '9999'
+        
+        console.log('✅ Chat mostrado usando contenedor existente')
+        return
+      }
 
-        // Aplicar estilos para asegurar visibilidad
-        chatContainer.style.display = 'block'
-        chatContainer.style.visibility = 'visible'
-        chatContainer.style.opacity = '1'
-        chatContainer.style.zIndex = '9999'
-        chatContainer.style.position = 'fixed'
-        chatContainer.style.bottom = '80px'
-        chatContainer.style.right = '20px'
-        chatContainer.style.width = '380px'
-        chatContainer.style.height = '600px'
-
-        // Forzar reflow
-        chatContainer.offsetHeight
-
-        console.log('✅ Contenedor mostrado directamente')
-      } else {
-        console.error('❌ No se encontró el contenedor n8n-chat')
-
-        // Crear contenedor manualmente si no existe
-        console.log('🔨 Creando contenedor manualmente')
-        const newContainer = document.createElement('div')
-        newContainer.id = 'n8n-chat'
-        newContainer.innerHTML = `
-          <div style="
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            width: 380px;
-            height: 600px;
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-          ">
-            <div style="
-              padding: 16px;
-              background: linear-gradient(135deg, #f59e0b, #f97316);
-              color: white;
-              border-radius: 8px 8px 0 0;
-              font-weight: bold;
-            ">
-              Profesor Virtual de Comunicación
-            </div>
-            <div style="
-              flex: 1;
-              padding: 16px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              color: #6b7280;
-            ">
-              Cargando conversación...
-            </div>
-          </div>
-        `
-        document.body.appendChild(newContainer)
-        console.log('✅ Contenedor creado manualmente')
+      // Si no se encuentra ningún contenedor, mostrar mensaje informativo
+      console.log('ℹ️ No se encontró contenedor de N8N, el chat se abrirá automáticamente')
+      
+      // Intentar forzar la apertura del chat de N8N si existe la instancia
+      if (window.n8nChatInstance) {
+        // Dar tiempo para que N8N cree sus elementos
+        setTimeout(() => {
+          const newContainer = document.querySelector('[data-n8n-chat], .n8n-chat-widget, [class*="n8n-chat"]')
+          if (newContainer) {
+            console.log('✅ Chat de N8N detectado después del delay')
+            const element = newContainer as HTMLElement
+            element.style.display = 'block'
+            element.style.visibility = 'visible'
+            element.style.opacity = '1'
+          }
+        }, 500)
       }
 
     } catch (error) {
