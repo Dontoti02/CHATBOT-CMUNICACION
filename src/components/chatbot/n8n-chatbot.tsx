@@ -158,7 +158,7 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
       overflow: hidden !important;
     `
     
-    fallbackButton.addEventListener('click', openChat)
+    fallbackButton.addEventListener('click', () => openChat())
     fallbackButton.addEventListener('mouseenter', () => {
       fallbackButton.style.transform = 'translateY(-4px) scale(1.1)'
       fallbackButton.style.boxShadow = '0 12px 30px rgba(102, 126, 234, 0.6), 0 8px 20px rgba(0, 0, 0, 0.2)'
