@@ -74,6 +74,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UserProfile } from '@/types/user-profile';
 import Link from 'next/link';
 import { N8NChatbot } from '@/components/chatbot/n8n-chatbot';
+import { SimpleN8NChat } from '@/components/chatbot/simple-n8n-chat';
 
 type NavItem = {
   title: string;
@@ -294,7 +295,10 @@ export function DashboardLayout({
 
       {/* N8N Chatbot - Solo para estudiantes */}
       {userProfile.role === 'student' && (
-        <N8NChatbot userProfile={userProfile} />
+        <>
+          <SimpleN8NChat userProfile={userProfile} />
+          <N8NChatbot userProfile={userProfile} />
+        </>
       )}
     </SidebarProvider>
   );

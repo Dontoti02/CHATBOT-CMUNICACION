@@ -206,18 +206,11 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
           sectionId: userProfile?.sectionId || ''
         }
 
-        // Inicializar N8N Chat con el package local
+        // Inicializar N8N Chat con configuración optimizada
         const chatInstance = createChat({
           webhookUrl: 'https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat',
-          webhookConfig: {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          },
           mode: 'window',
-          chatInputKey: 'chatInput',
-          chatSessionKey: 'sessionId',
+          showWelcomeScreen: true,
           loadPreviousSession: true,
           metadata: {
             studentName: config.studentName,
@@ -225,23 +218,16 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
             role: 'student',
             sectionId: config.sectionId
           },
-          showWelcomeScreen: true,
-          defaultLanguage: 'en',
-          initialMessages: [
-            '¡Hola! 👋',
-            `Soy tu profesor virtual de comunicación. ¿En qué puedo ayudarte hoy, ${config.firstName}?`
-          ],
           i18n: {
             en: {
-              title: '¡Hola! 👋',
-              subtitle: 'Soy tu profesor virtual de comunicación. Estoy aquí para ayudarte 24/7.',
+              title: 'Profesor Virtual 🤖',
+              subtitle: 'Tu asistente de comunicación disponible 24/7',
               footer: '',
-              getStarted: 'Nueva Conversación',
+              getStarted: 'Iniciar Conversación',
               inputPlaceholder: 'Escribe tu pregunta aquí...',
               closeButtonTooltip: 'Cerrar chat',
             },
           },
-          enableStreaming: false,
         })
 
         // Hacer que el chat sea accesible globalmente
@@ -284,6 +270,26 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
         hasInitialized.current = true
         setIsLoaded(true)
 
+        // Forzar inicialización adicional después de un delay
+        setTimeout(() => {
+          console.log('🔄 Verificando inicialización de N8N después de delay...')
+          if (window.n8nChatInstance) {
+            console.log('✅ N8N instance confirmada después del delay')
+          } else {
+            console.log('⚠️ Reintentando inicialización de N8N...')
+            // Reintentar inicialización si es necesario
+            try {
+              const retryInstance = createChat({
+                webhookUrl: 'https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat'
+              })
+              window.n8nChatInstance = retryInstance
+              console.log('🔄 N8N reinicializado exitosamente')
+            } catch (retryError) {
+              console.log('❌ Error en reinicialización:', retryError)
+            }
+          }
+        }, 2000)
+
       } catch (error) {
         console.error('❌ Error en initializeN8NChat:', error)
         // Crear botón incluso si hay error
@@ -315,30 +321,46 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
         console.log('📱 Intentando abrir con n8nChatInstance')
         console.log('🔍 Chat instance disponible:', window.n8nChatInstance)
 
-        // Intentar diferentes métodos de apertura
+        // Método principal: open()
         if (typeof window.n8nChatInstance.open === 'function') {
           console.log('🚀 Llamando a open()')
-          const result = window.n8nChatInstance.open()
-          console.log('✅ Chat abierto con open(), resultado:', result)
-          return
-        } else if (typeof window.n8nChatInstance.show === 'function') {
-          console.log('👁️ Llamando a show()')
-          const result = window.n8nChatInstance.show()
-          console.log('✅ Chat abierto con show(), resultado:', result)
-          return
-        } else if (typeof window.n8nChatInstance.toggle === 'function') {
-          console.log('🔄 Llamando a toggle()')
-          const result = window.n8nChatInstance.toggle()
-          console.log('✅ Chat abierto con toggle(), resultado:', result)
-          return
-        } else if (typeof window.n8nChatInstance.start === 'function') {
-          console.log('▶️ Llamando a start()')
-          const result = window.n8nChatInstance.start()
-          console.log('✅ Chat abierto con start(), resultado:', result)
-          return
+          try {
+            window.n8nChatInstance.open()
+            console.log('✅ Chat abierto con open()')
+            return
+          } catch (e) {
+            console.log('⚠️ Error con open():', e)
+          }
         }
 
-        console.log('📋 Métodos disponibles en chatInstance:', Object.getOwnPropertyNames(Object.getPrototypeOf(window.n8nChatInstance)))
+        // Método alternativo: show()
+        if (typeof window.n8nChatInstance.show === 'function') {
+          console.log('👁️ Llamando a show()')
+          try {
+            window.n8nChatInstance.show()
+            console.log('✅ Chat abierto con show()')
+            return
+          } catch (e) {
+            console.log('⚠️ Error con show():', e)
+          }
+        }
+
+        // Método alternativo: toggle()
+        if (typeof window.n8nChatInstance.toggle === 'function') {
+          console.log('🔄 Llamando a toggle()')
+          try {
+            window.n8nChatInstance.toggle()
+            console.log('✅ Chat abierto con toggle()')
+            return
+          } catch (e) {
+            console.log('⚠️ Error con toggle():', e)
+          }
+        }
+
+        console.log('📋 Métodos disponibles:', Object.keys(window.n8nChatInstance))
+        console.log('🔍 Prototype methods:', Object.getOwnPropertyNames(Object.getPrototypeOf(window.n8nChatInstance)))
+      } else {
+        console.log('❌ No hay instancia de N8N disponible')
       }
 
       // Fallback: Buscar elementos de N8N existentes
