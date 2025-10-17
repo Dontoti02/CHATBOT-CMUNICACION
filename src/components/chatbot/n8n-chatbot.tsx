@@ -534,99 +534,98 @@ export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
             </div>
           </div>
         </div>
-        
-        <script>
-          window.sendManualMessage = function() {
-            const input = document.getElementById('manual-chat-input');
-            const message = input.value.trim();
-            
-            if (!message) return;
-            
-            // Limpiar input
-            input.value = '';
-            
-            // Agregar mensaje del usuario a la interfaz
-            const messagesArea = document.querySelector('#manual-chat-interface .messages-area');
-            if (messagesArea) {
-              const userMessage = document.createElement('div');
-              userMessage.style.cssText = \`
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                color: white;
-                padding: 12px 16px;
-                border-radius: 12px;
-                margin-bottom: 12px;
-                margin-left: 40px;
-                max-width: 80%;
-                align-self: flex-end;
-              \`;
-              userMessage.textContent = message;
-              messagesArea.appendChild(userMessage);
-              
-              // Scroll to bottom
-              messagesArea.scrollTop = messagesArea.scrollHeight;
-            }
-            
-            // Enviar a N8N webhook
-            fetch('https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                chatInput: message,
-                studentName: '${userProfile?.fullName || 'Estudiante'}',
-                studentEmail: '${userProfile?.email || ''}',
-                sectionId: '${userProfile?.sectionId || ''}',
-                role: 'student'
-              })
-            })
-            .then(response => response.json())
-            .then(data => {
-              // Agregar respuesta del bot
-              if (messagesArea && data.output) {
-                const botMessage = document.createElement('div');
-                botMessage.style.cssText = \`
-                  background: white;
-                  padding: 16px;
-                  border-radius: 12px;
-                  margin-bottom: 16px;
-                  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-                  border: 1px solid #e5e7eb;
-                \`;
-                botMessage.innerHTML = \`
-                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 20px;">🤖</span>
-                    <strong style="color: #374151;">Profesor Virtual</strong>
-                  </div>
-                  <p style="margin: 0; color: #6b7280; line-height: 1.5;">\${data.output}</p>
-                \`;
-                messagesArea.appendChild(botMessage);
-                messagesArea.scrollTop = messagesArea.scrollHeight;
-              }
-            })
-            .catch(error => {
-              console.error('Error enviando mensaje:', error);
-              if (messagesArea) {
-                const errorMessage = document.createElement('div');
-                errorMessage.style.cssText = \`
-                  background: #fef2f2;
-                  color: #dc2626;
-                  padding: 12px 16px;
-                  border-radius: 12px;
-                  margin-bottom: 12px;
-                  border: 1px solid #fecaca;
-                \`;
-                errorMessage.textContent = 'Error al enviar mensaje. Por favor, intenta de nuevo.';
-                messagesArea.appendChild(errorMessage);
-                messagesArea.scrollTop = messagesArea.scrollHeight;
-              }
-            });
-          }
-        </script>
       `
       
       document.body.appendChild(manualChatContainer)
       console.log('✅ Interfaz de chat manual creada')
+      
+      // Definir función sendManualMessage en el contexto global
+      (window as any).sendManualMessage = () => {
+        const input = document.getElementById('manual-chat-input') as HTMLInputElement
+        const message = input?.value.trim()
+        
+        if (!message) return
+        
+        // Limpiar input
+        input.value = ''
+        
+        // Agregar mensaje del usuario a la interfaz
+        const messagesArea = document.querySelector('#manual-chat-interface .messages-area')
+        if (messagesArea) {
+          const userMessage = document.createElement('div')
+          userMessage.style.cssText = `
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            margin-left: 40px;
+            max-width: 80%;
+            align-self: flex-end;
+          `
+          userMessage.textContent = message
+          messagesArea.appendChild(userMessage)
+          
+          // Scroll to bottom
+          messagesArea.scrollTop = messagesArea.scrollHeight
+        }
+        
+        // Enviar a N8N webhook
+        fetch('https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            chatInput: message,
+            studentName: userProfile?.fullName || 'Estudiante',
+            studentEmail: userProfile?.email || '',
+            sectionId: userProfile?.sectionId || '',
+            role: 'student'
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          // Agregar respuesta del bot
+          if (messagesArea && data.output) {
+            const botMessage = document.createElement('div')
+            botMessage.style.cssText = `
+              background: white;
+              padding: 16px;
+              border-radius: 12px;
+              margin-bottom: 16px;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+              border: 1px solid #e5e7eb;
+            `
+            botMessage.innerHTML = `
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 20px;">🤖</span>
+                <strong style="color: #374151;">Profesor Virtual</strong>
+              </div>
+              <p style="margin: 0; color: #6b7280; line-height: 1.5;">${data.output}</p>
+            `
+            messagesArea.appendChild(botMessage)
+            messagesArea.scrollTop = messagesArea.scrollHeight
+          }
+        })
+        .catch(error => {
+          console.error('Error enviando mensaje:', error)
+          if (messagesArea) {
+            const errorMessage = document.createElement('div')
+            errorMessage.style.cssText = `
+              background: #fef2f2;
+              color: #dc2626;
+              padding: 12px 16px;
+              border-radius: 12px;
+              margin-bottom: 12px;
+              border: 1px solid #fecaca;
+            `
+            errorMessage.textContent = 'Error al enviar mensaje. Por favor, intenta de nuevo.'
+            messagesArea.appendChild(errorMessage)
+            messagesArea.scrollTop = messagesArea.scrollHeight
+          }
+        })
+      }
       
       // También intentar forzar la apertura del chat de N8N si existe la instancia
       if (window.n8nChatInstance) {
