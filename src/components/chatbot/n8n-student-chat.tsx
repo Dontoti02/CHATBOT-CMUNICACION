@@ -9,11 +9,102 @@ interface N8NStudentChatProps {
 
 export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
 
+  // Función para abrir el chat
+  const openChat = () => {
+    console.log('🔘 Abriendo chat N8N...')
+    
+    try {
+      // Intentar abrir el chat si ya está inicializado
+      const chatContainer = document.querySelector('#n8n-chat')
+      if (chatContainer) {
+        // Hacer visible el contenedor
+        const chatElement = chatContainer.querySelector('[data-chat]') || chatContainer.firstElementChild
+        if (chatElement) {
+          (chatElement as HTMLElement).style.display = 'block'
+          ;(chatElement as HTMLElement).style.visibility = 'visible'
+          ;(chatElement as HTMLElement).style.opacity = '1'
+          console.log('✅ Chat abierto exitosamente')
+        }
+      }
+      
+      // También intentar con métodos globales si están disponibles
+      if ((window as any).n8nChat) {
+        const methods = ['open', 'show', 'toggle']
+        for (const method of methods) {
+          if (typeof (window as any).n8nChat[method] === 'function') {
+            (window as any).n8nChat[method]()
+            break
+          }
+        }
+      }
+    } catch (error) {
+      console.error('❌ Error abriendo chat:', error)
+    }
+  }
+
+  // Crear botón flotante
+  const createFloatingButton = () => {
+    // Verificar si ya existe
+    if (document.querySelector('#n8n-chat-button')) return
+
+    const button = document.createElement('button')
+    button.id = 'n8n-chat-button'
+    button.innerHTML = '💬'
+    button.title = 'Abrir Chat - Nathan está aquí para ayudarte'
+    
+    button.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 24px;
+      z-index: 10000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    `
+    
+    // Eventos del botón
+    button.addEventListener('click', openChat)
+    
+    button.addEventListener('mouseenter', () => {
+      button.style.transform = 'scale(1.1)'
+      button.style.boxShadow = '0 6px 25px rgba(0,0,0,0.4)'
+    })
+    
+    button.addEventListener('mouseleave', () => {
+      button.style.transform = 'scale(1)'
+      button.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)'
+    })
+    
+    button.addEventListener('mousedown', () => {
+      button.style.transform = 'scale(0.95)'
+    })
+    
+    button.addEventListener('mouseup', () => {
+      button.style.transform = 'scale(1.1)'
+    })
+    
+    document.body.appendChild(button)
+    console.log('✅ Botón flotante del chat creado')
+  }
+
   useEffect(() => {
     // Solo inicializar para estudiantes
     if (userProfile?.role !== 'student') {
       return
     }
+
+    // Crear el botón flotante inmediatamente
+    createFloatingButton()
 
     const initializeChat = async () => {
       try {
@@ -108,6 +199,11 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
       const chatContainer = document.querySelector('#n8n-chat')
       if (chatContainer) {
         chatContainer.remove()
+      }
+      // Limpiar el botón flotante
+      const chatButton = document.querySelector('#n8n-chat-button')
+      if (chatButton) {
+        chatButton.remove()
       }
     }
   }, [userProfile])
