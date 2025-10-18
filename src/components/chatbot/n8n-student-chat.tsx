@@ -48,18 +48,18 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
               sectionId: '${userProfile?.sectionId || ''}'
             },
             showWelcomeScreen: false,
-            defaultLanguage: 'en',
+            defaultLanguage: 'es',
             initialMessages: [
-              'Hi there! 👋',
-              'My name is Nathan. How can I assist you today?'
+              '¡Hola ${(userProfile?.fullName || 'Estudiante').split(' ')[0]}! 👋',
+              'Soy Nathan, tu profesor virtual. ¿En qué puedo ayudarte hoy?'
             ],
             i18n: {
-              en: {
-                title: 'Hi there! 👋',
-                subtitle: "Start a chat. We're here to help you 24/7.",
+              es: {
+                title: '¡Hola ${(userProfile?.fullName || 'Estudiante').split(' ')[0]}! 👋',
+                subtitle: "Inicia una conversación. Estoy aquí para ayudarte 24/7.",
                 footer: '',
-                getStarted: 'New Conversation',
-                inputPlaceholder: 'Type your question..',
+                getStarted: 'Nueva Conversación',
+                inputPlaceholder: 'Escribe tu pregunta...',
               },
             },
             enableStreaming: false,
