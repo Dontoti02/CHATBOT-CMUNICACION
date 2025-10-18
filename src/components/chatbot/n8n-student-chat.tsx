@@ -14,31 +14,126 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
     console.log('🔘 Abriendo chat N8N...')
     
     try {
-      // Intentar abrir el chat si ya está inicializado
+      // Método 1: Intentar con la instancia guardada globalmente
+      if ((window as any).n8nChatInstance) {
+        console.log('📱 Usando instancia global de N8N')
+        const chatInstance = (window as any).n8nChatInstance
+        
+        // Probar diferentes métodos de la instancia
+        if (typeof chatInstance.open === 'function') {
+          console.log('🚪 Llamando chatInstance.open()')
+          chatInstance.open()
+          return
+        }
+        if (typeof chatInstance.show === 'function') {
+          console.log('👁️ Llamando chatInstance.show()')
+          chatInstance.show()
+          return
+        }
+        if (typeof chatInstance.toggle === 'function') {
+          console.log('🔄 Llamando chatInstance.toggle()')
+          chatInstance.toggle()
+          return
+        }
+      }
+
+      // Método 2: Buscar elementos del chat en el DOM
+      console.log('🔍 Buscando elementos del chat en el DOM')
+      
+      // Buscar botones de N8N que puedan abrir el chat
+      const n8nButton = document.querySelector('[data-n8n-chat-button]') || 
+                       document.querySelector('.n8n-chat-button') ||
+                       document.querySelector('#n8n-chat button') ||
+                       document.querySelector('[data-chat-button]')
+      
+      if (n8nButton) {
+        console.log('🎯 Botón de N8N encontrado, haciendo clic')
+        ;(n8nButton as HTMLElement).click()
+        return
+      }
+
+      // Método 3: Manipular directamente el contenedor del chat
       const chatContainer = document.querySelector('#n8n-chat')
       if (chatContainer) {
-        // Hacer visible el contenedor
-        const chatElement = chatContainer.querySelector('[data-chat]') || chatContainer.firstElementChild
-        if (chatElement) {
-          (chatElement as HTMLElement).style.display = 'block'
-          ;(chatElement as HTMLElement).style.visibility = 'visible'
-          ;(chatElement as HTMLElement).style.opacity = '1'
-          console.log('✅ Chat abierto exitosamente')
-        }
-      }
-      
-      // También intentar con métodos globales si están disponibles
-      if ((window as any).n8nChat) {
-        const methods = ['open', 'show', 'toggle']
-        for (const method of methods) {
-          if (typeof (window as any).n8nChat[method] === 'function') {
-            (window as any).n8nChat[method]()
-            break
+        console.log('📦 Contenedor encontrado, aplicando estilos de visibilidad')
+        
+        // Hacer visible todo el contenedor
+        ;(chatContainer as HTMLElement).style.display = 'block'
+        ;(chatContainer as HTMLElement).style.visibility = 'visible'
+        ;(chatContainer as HTMLElement).style.opacity = '1'
+        ;(chatContainer as HTMLElement).style.zIndex = '10001'
+        
+        // Buscar y mostrar elementos internos
+        const chatElements = chatContainer.querySelectorAll('*')
+        chatElements.forEach(element => {
+          const el = element as HTMLElement
+          if (el.style.display === 'none') {
+            el.style.display = 'block'
           }
-        }
+          if (el.style.visibility === 'hidden') {
+            el.style.visibility = 'visible'
+          }
+        })
+        
+        console.log('✅ Chat mostrado mediante manipulación del DOM')
+        return
       }
+
+      // Método 4: Intentar recrear el chat si no existe
+      console.log('🔄 Intentando recrear el chat...')
+      if ((window as any).createChat && userProfile) {
+        const config = {
+          studentName: userProfile?.fullName || 'Estudiante',
+          studentEmail: userProfile?.email || '',
+          firstName: (userProfile?.fullName || 'Estudiante').split(' ')[0],
+          sectionId: userProfile?.sectionId || ''
+        }
+
+        // Recrear la instancia
+        const newChatInstance = (window as any).createChat({
+          webhookUrl: 'https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat',
+          webhookConfig: {
+            method: 'POST',
+            headers: {}
+          },
+          target: '#n8n-chat',
+          mode: 'window',
+          chatInputKey: 'chatInput',
+          chatSessionKey: 'sessionId',
+          loadPreviousSession: true,
+          metadata: {
+            studentName: config.studentName,
+            studentEmail: config.studentEmail,
+            role: 'student',
+            sectionId: config.sectionId,
+            firstName: config.firstName
+          },
+          showWelcomeScreen: false,
+          defaultLanguage: 'en',
+          initialMessages: [
+            'Hi there! 👋',
+            'My name is Nathan. How can I assist you today?'
+          ],
+          i18n: {
+            en: {
+              title: 'Hi there! 👋',
+              subtitle: "Start a chat. We're here to help you 24/7.",
+              footer: '',
+              getStarted: 'New Conversation',
+              inputPlaceholder: 'Type your question..',
+            },
+          },
+          enableStreaming: false,
+        })
+        
+        ;(window as any).n8nChatInstance = newChatInstance
+        console.log('✅ Chat recreado exitosamente')
+      }
+
     } catch (error) {
       console.error('❌ Error abriendo chat:', error)
+      // Fallback: mostrar mensaje si todo falla
+      alert('¡Hola! Soy Nathan, tu asistente virtual. El chat se está cargando, por favor intenta de nuevo en un momento.')
     }
   }
 
@@ -147,7 +242,7 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
         }
 
         // Crear el chat con la configuración exacta
-        createChat({
+        const chatInstance = createChat({
           webhookUrl: 'https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat',
           webhookConfig: {
             method: 'POST',
@@ -183,6 +278,8 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
           enableStreaming: false,
         })
 
+        // Guardar la instancia globalmente para poder acceder desde openChat
+        ;(window as any).n8nChatInstance = chatInstance
         console.log('✅ N8N Chat inicializado para estudiante:', config.firstName)
 
       } catch (error) {
