@@ -51,7 +51,7 @@ export function N8NStudentChat({ userProfile }: N8NStudentChatProps) {
             defaultLanguage: 'es',
             initialMessages: [
               '¡Hola ${(userProfile?.fullName || 'Estudiante').split(' ')[0]}! 👋',
-              'Soy Nathan, tu profesor virtual. ¿En qué puedo ayudarte hoy?'
+              'Soy tu profesor virtual. ¿En qué puedo ayudarte hoy?'
             ],
             i18n: {
               es: {
