@@ -1,18 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { UserProfile } from '@/types/user-profile'
-import { Button } from '@/components/ui/button'
-import { MessageCircle } from 'lucide-react'
-import '@n8n/chat/style.css'
-import { createChat } from '@n8n/chat'
-
-// Declare global types for N8N
-declare global {
-  interface Window {
-    n8nChatInstance?: any;
-  }
-}
 
 interface N8NChatbotProps {
   userProfile?: UserProfile
@@ -20,88 +9,62 @@ interface N8NChatbotProps {
 }
 
 export function N8NChatbot({ userProfile, className }: N8NChatbotProps) {
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [isChatOpen, setIsChatOpen] = useState(false)
-  const hasInitialized = useRef(false)
 
-  // Función para crear botón de respaldo si N8N no crea el suyo
-  const createFallbackButton = () => {
-    // Verificar si ya existe un botón
-    const existingButton = document.querySelector('#chatbot-fallback-button')
-    if (existingButton) {
-      console.log('🔄 Botón de respaldo ya existe')
-      return
-    }
+  // Crear botón simple del chatbot
+  const createSimpleButton = () => {
+    // Verificar si ya existe
+    if (document.querySelector('#simple-chat-button')) return
 
-    const fallbackButton = document.createElement('button')
-    fallbackButton.id = 'chatbot-fallback-button'
-    fallbackButton.innerHTML = `
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2C17.523 2 22 6.477 22 12C22 17.523 17.523 22 12 22H2L12 2Z" fill="currentColor"/>
-        <circle cx="8" cy="12" r="1" fill="white"/>
-        <circle cx="12" cy="12" r="1" fill="white"/>
-        <circle cx="16" cy="12" r="1" fill="white"/>
-      </svg>
-    `
-    fallbackButton.style.cssText = `
-      position: fixed !important;
-      bottom: 24px !important;
-      right: 24px !important;
-      width: 56px !important;
-      height: 56px !important;
-      border-radius: 28px !important;
-      background: #ffffff !important;
-      color: #374151 !important;
-      border: 1px solid #e5e7eb !important;
-      cursor: pointer !important;
-      z-index: 99999 !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04) !important;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      backdrop-filter: blur(8px) !important;
+    const button = document.createElement('button')
+    button.id = 'simple-chat-button'
+    button.innerHTML = '💬'
+    button.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 24px;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
     `
     
-    fallbackButton.addEventListener('click', openChat)
-    fallbackButton.addEventListener('mouseenter', () => {
-      fallbackButton.style.transform = 'translateY(-2px)'
-      fallbackButton.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.06)'
-      fallbackButton.style.background = '#f9fafb'
-    })
-    fallbackButton.addEventListener('mouseleave', () => {
-      fallbackButton.style.transform = 'translateY(0)'
-      fallbackButton.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04)'
-      fallbackButton.style.background = '#ffffff'
-    })
-    fallbackButton.addEventListener('mousedown', () => {
-      fallbackButton.style.transform = 'translateY(0) scale(0.95)'
-    })
-    fallbackButton.addEventListener('mouseup', () => {
-      fallbackButton.style.transform = 'translateY(-2px) scale(1)'
+    button.addEventListener('click', () => {
+      alert('¡Hola! El chatbot estará disponible pronto.')
     })
     
-    document.body.appendChild(fallbackButton)
-    console.log('✅ Botón minimalista creado y añadido al DOM')
+    button.addEventListener('mouseenter', () => {
+      button.style.transform = 'scale(1.1)'
+    })
     
-    // Verificar que el botón esté visible
-    setTimeout(() => {
-      const button = document.querySelector('#chatbot-fallback-button') as HTMLElement
-      if (button) {
-        console.log('🎯 Botón verificado - Posición:', button.getBoundingClientRect())
-      }
-    }, 100)
+    button.addEventListener('mouseleave', () => {
+      button.style.transform = 'scale(1)'
+    })
+    
+    document.body.appendChild(button)
   }
 
   useEffect(() => {
-    // Evitar inicialización múltiple
-    if (hasInitialized.current) {
-      return
-    }
+    createSimpleButton()
 
-    const initializeN8NChat = () => {
+    // Cleanup function
+    return () => {
+      const existingButton = document.querySelector('#simple-chat-button')
+      if (existingButton) {
+        existingButton.remove()
+      }
+    }
+  }, [])
+
+  // No renderizar nada - solo el botón se maneja en useEffect
+  return null
+}
       try {
         console.log('🚀 Inicializando N8N Chatbot con package local...')
 
