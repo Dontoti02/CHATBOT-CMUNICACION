@@ -72,6 +72,13 @@ export function SimpleChatbot({ userProfile, className }: SimpleChatbotProps) {
     // Verificar si ya existe
     if (document.querySelector('#simple-chat-button')) return
 
+    // Crear el contenedor para N8N si no existe
+    if (!document.querySelector('#n8n-chat')) {
+      const chatContainer = document.createElement('div')
+      chatContainer.id = 'n8n-chat'
+      document.body.appendChild(chatContainer)
+    }
+
     const button = document.createElement('button')
     button.id = 'simple-chat-button'
     button.innerHTML = '💬'
@@ -115,7 +122,7 @@ export function SimpleChatbot({ userProfile, className }: SimpleChatbotProps) {
     const initializeN8N = async () => {
       try {
         // Solo intentar si N8N está disponible globalmente
-        if (typeof window !== 'undefined' && (window as any).n8nChat) {
+        if (typeof window !== 'undefined' && (window as any).createChat) {
           console.log('🚀 Inicializando N8N Chat...')
           
           const config = {
@@ -125,28 +132,45 @@ export function SimpleChatbot({ userProfile, className }: SimpleChatbotProps) {
             sectionId: userProfile?.sectionId || ''
           }
 
-          // Configurar N8N si está disponible
-          const n8nConfig = {
+          // Configuración exacta como solicitaste
+          const chatInstance = (window as any).createChat({
             webhookUrl: 'https://loopz02.app.n8n.cloud/webhook/c15f2155-ee4c-454e-b111-812d9222803e/chat',
+            webhookConfig: {
+              method: 'POST',
+              headers: {}
+            },
+            target: '#n8n-chat',
             mode: 'window',
+            chatInputKey: 'chatInput',
+            chatSessionKey: 'sessionId',
+            loadPreviousSession: true,
             metadata: {
               studentName: config.studentName,
               studentEmail: config.studentEmail,
               role: 'student',
               sectionId: config.sectionId
             },
-            showWelcomeScreen: true,
+            showWelcomeScreen: false,
+            defaultLanguage: 'en',
             initialMessages: [
-              '¡Hola! 👋',
-              `Soy tu profesor virtual de comunicación. ¿En qué puedo ayudarte hoy, ${config.firstName}?`
-            ]
-          }
+              'Hi there! 👋',
+              'My name is Nathan. How can I assist you today?'
+            ],
+            i18n: {
+              en: {
+                title: 'Hi there! 👋',
+                subtitle: "Start a chat. We're here to help you 24/7.",
+                footer: '',
+                getStarted: 'New Conversation',
+                inputPlaceholder: 'Type your question..',
+              },
+            },
+            enableStreaming: false,
+          })
 
-          // Intentar crear la instancia de chat
-          if ((window as any).n8nChat?.createChat) {
-            (window as any).n8nChatInstance = (window as any).n8nChat.createChat(n8nConfig)
-            console.log('✅ N8N Chat inicializado correctamente')
-          }
+          // Guardar la instancia globalmente
+          ;(window as any).n8nChatInstance = chatInstance
+          console.log('✅ N8N Chat inicializado correctamente')
         }
       } catch (error) {
         console.log('⚠️ N8N no disponible, usando fallback:', error)
