@@ -1,0 +1,20 @@
+{
+  "name": "WEB-CHATBOT | Plataforma Educativa con IA",
+  "short_name": "WEB-CHATBOT",
+  "description": "Plataforma educativa interactiva con chatbot Nathan para potenciar las habilidades de comunicación en primaria.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["education", "productivity", "utilities"],
+  "lang": "es",
+  "scope": "/"
+}
